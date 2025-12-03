@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Search Ratings{% endblock %}
+{% block content %}
+
+<div class="container my-4">
+    <div class="card shadow-sm" style="border-radius: 20px; background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.3); padding: 25px;">
+        <h3 class="text-primary mb-3"><i class="fas fa-search me-2"></i>Search User by Name</h3>
+
+        <!-- Search form -->
+        <form method="post" class="mb-4 d-flex gap-2">
+            <input type="text" name="name_search" class="form-control" placeholder="Enter user name" required style="border-radius: 10px; border: 1px solid #90caf9;">
+            <button type="submit" class="btn btn-primary" style="border-radius: 10px;">Search</button>
+        </form>
+
+        {% if search_results %}
+            <h5 class="text-primary mb-3"><i class="fas fa-user me-2"></i>Select User:</h5>
+            <form method="post" class="d-flex gap-2 align-items-center mb-4">
+                <select name="user_id" class="form-select" required style="border-radius: 10px; border: 1px solid #90caf9;">
+                    {% for user in search_results %}
+                        <option value="{{ user.id }}">{{ user.name }} (ID: {{ user.id }})</option>
+                    {% endfor %}
+                </select>
+                <input type="hidden" name="name_search" value="{{ request.form.name_search }}">
+                <button type="submit" class="btn btn-success" style="border-radius: 10px;">View Ratings</button>
+            </form>
+        {% endif %}
+
+        {% if ratings %}
+            <h5 class="text-primary mb-3"><i class="fas fa-star me-2"></i>Ratings for Selected User:</h5>
+            {% for rating in ratings %}
+                <div class="card mb-3 shadow-sm" style="border-radius: 15px; transition: transform 0.3s ease; background: rgba(255,255,255,0.85); border: 1px solid rgba(255,255,255,0.3);">
+                    <div class="card-body">
+                        <p class="mb-1"><strong>Rating:</strong> {{ rating.rating }} <i class="fas fa-star text-warning"></i></p>
+                        <p class="mb-1"><strong>Comment:</strong> {{ rating.comment or 'No comment' }}</p>
+                        <p class="mb-0 text-muted"><small>Date: {{ rating.created_at.strftime('%Y-%m-%d') }}</small></p>
+                    </div>
+                </div>
+            {% endfor %}
+        {% elif search_results and not ratings %}
+            <div class="alert alert-warning mt-3" style="border-radius: 10px;">No ratings found for this user.</div>
+        {% endif %}
+    </div>
+</div>
+
+
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Rating{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Edit Rating #{{ rating.id }}</h2>
+    <form method="POST">
+        <div class="mb-3">
+            <label for="rating" class="form-label">Rating (1-5)</label>
+            <input type="number" name="rating" class="form-control" min="1" max="5" value="{{ rating.rating }}" required>
+        </div>
+        <div class="mb-3">
+            <label for="comment" class="form-label">Comment</label>
+            <textarea name="comment" class="form-control" rows="4">{{ rating.comment }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-success">Update</button>
+        <a href="{{ url_for('rating_stats') }}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

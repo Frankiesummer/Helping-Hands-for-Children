@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Transactions - Admin{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2><i class="fas fa-exchange-alt"></i> Transaction Management</h2>
+                <p class="text-muted">View and manage all donations</p>
+            </div>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <div class="input-group">
+            <input type="text" class="form-control" placeholder="Search transactions..." id="transactionSearch">
+            <button class="btn btn-outline-secondary" type="button">
+                <i class="fas fa-search"></i>
+            </button>
+        </div>
+    </div>
+    <div class="col-md-6 text-end">
+        <div class="btn-group">
+            <button class="btn btn-outline-primary" onclick="filterTransactions('all')">All</button>
+            <button class="btn btn-outline-success" onclick="filterTransactions('monetary')">Monetary</button>
+            <button class="btn btn-outline-info" onclick="filterTransactions('item')">Items</button>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Donor</th>
+                        <th>Recipient</th>
+                        <th>Type</th>
+                        <th>Amount/Item</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transaction in transactions %}
+                        <tr data-type="{{ transaction.transaction_type }}">
+                            <td>{{ transaction.id }}</td>
+                            <td>{{ transaction.donor.name }}</td>
+                            <td>{{ transaction.recipient.name }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if transaction.transaction_type == 'monetary' else 'info' }}">
+                                    {{ transaction.transaction_type.title() }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if transaction.transaction_type == 'monetary' %}
+                                    <strong>${{ "%.2f"|format(transaction.amount) }}</strong>
+                                {% else %}
+                                    {{ transaction.item_name }}
+                                {% endif %}
+                            </td>
+                            <td>{{ transaction.date.strftime('%m/%d/%Y') }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if transaction.status == 'completed' else 'warning' if transaction.status == 'pending' else 'danger' }}">
+                                    {{ transaction.status.title() }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-info" onclick="viewTransaction({{ transaction.id }})">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <a href="{{ url_for('admin_edit_transaction', transaction_id=transaction.id) }}" 
+                                       class="btn btn-outline-warning">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form method="POST" action="{{ url_for('admin_delete_transaction', transaction_id=transaction.id) }}" 
+                                          style="display: inline;">
+                                        <button type="submit" class="btn btn-outline-danger"
+                                                onclick="return confirm('Are you sure?')">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h4 class="text-success">{{ transactions|selectattr('transaction_type', 'equalto', 'monetary')|list|length }}</h4>
+                <p class="text-muted">Monetary Donations</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h4 class="text-info">{{ transactions|selectattr('transaction_type', 'equalto', 'item')|list|length }}</h4>
+                <p class="text-muted">Item Donations</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h4 class="text-primary">${{ "%.2f"|format(transactions|selectattr('transaction_type', 'equalto', 'monetary')|sum(attribute='amount')) }}</h4>
+                <p class="text-muted">Total Amount</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function filterTransactions(type) {
+    const rows = document.querySelectorAll('tbody tr');
+    rows.forEach(row => {
+        if (type === 'all' || row.dataset.type === type) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+
+function viewTransaction(transactionId) {
+    alert(`View transaction details for ID: ${transactionId}`);
+}
+
+document.getElementById('transactionSearch').addEventListener('input', function(e) {
+    const searchTerm = e.target.value.toLowerCase();
+    const rows = document.querySelectorAll('tbody tr');
+    
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        if (text.includes(searchTerm)) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+});
+</script>
+{% endblock %}

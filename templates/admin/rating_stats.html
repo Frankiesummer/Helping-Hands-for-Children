@@ -1,0 +1,334 @@
+{% extends "base.html" %}
+
+{% block title %}Rating Statistics - Admin{% endblock %}
+
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2><i class="fas fa-star"></i> Rating Statistics</h2>
+                <p class="text-muted">Community feedback and rating analysis</p>
+            </div>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-star"></i> Rating Distribution</h5>
+            </div>
+            <div class="card-body">
+                <div id="rating-distribution-chart" style="width:100%; height:350px;"></div>
+                <div class="mt-3">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Stars</th>
+                                <th>Count</th>
+                                <th>Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set total_ratings = rating_distribution|sum(attribute='1') %}
+                            {% for rating, count in rating_distribution %}
+                            <tr>
+                                <td>
+                                    {% for i in range(rating) %}
+                                    <i class="fas fa-star text-warning"></i>
+                                    {% endfor %}
+                                    ({{ rating }})
+                                </td>
+                                <td>{{ count }}</td>
+                                <td>{{ "%.1f"|format((count / total_ratings * 100) if total_ratings > 0 else 0) }}%</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-calendar-day"></i> Daily Rating Activity</h5>
+            </div>
+            <div class="card-body">
+                <div id="daily-count-chart" style="width:100%; height:350px;"></div>
+                <div class="mt-3">
+                    <p class="small text-muted">Showing last 30 days of rating activity</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="daily-avg-chart" style="width:100%; height:350px;"></div>
+
+
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-table"></i> Recent Daily Activity</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Ratings Count</th>
+                                <th>Trend</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for date, count in daily_stats[-10:] %}
+                            <tr>
+                                <td>{{ date }}</td>
+                                <td>{{ count }}</td>
+                                <td>
+                                    {% if loop.index > 1 %}
+                                    {% set prev_count = daily_stats[loop.index0 - 1][1] %}
+                                    {% if count > prev_count %}
+                                    <i class="fas fa-arrow-up text-success"></i> +{{ count - prev_count }}
+                                    {% elif count < prev_count %} <i class="fas fa-arrow-down text-danger"></i> {{ count
+                                        - prev_count }}
+                                        {% else %}
+                                        <i class="fas fa-minus text-muted"></i> No change
+                                        {% endif %}
+                                        {% else %}
+                                        <i class="fas fa-minus text-muted"></i> -
+                                        {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body text-center">
+                <h4>{{ rating_distribution|sum(attribute='1') }}</h4>
+                <p>Total Ratings</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h4>
+                    {% set total_ratings = rating_distribution|sum(attribute='1') %}
+                    {% set total_score = 0 %}
+                    {% for rating, count in rating_distribution %}
+                    {% set total_score = total_score + (rating * count) %}
+                    {% endfor %}
+                    {{ "%.1f"|format((total_score / total_ratings) if total_ratings > 0 else 0) }}
+                </h4>
+                <p>Average Rating</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <h4>{{ daily_stats|sum(attribute='1') }}</h4>
+                <p>30-Day Total</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h4>
+                    {% if daily_stats %}
+                    {{ "%.1f"|format(daily_stats|sum(attribute='1') / daily_stats|length) }}
+                    {% else %}
+                    0.0
+                    {% endif %}
+                </h4>
+                <p>Daily Average</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-table"></i> Recent Ratings</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>User</th>
+                                <th>Transaction</th>
+                                <th>Rating</th>
+                                <th>Comment</th>
+                                <th>Created At</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for rating in all_ratings %}
+                            <tr>
+                                <td>{{ rating.id }}</td>
+                                <td>{{ rating.user.name }}</td>
+                                <td>{{ rating.transaction.id }}</td>
+                                <td>{{ rating.rating }}</td>
+                                <td>{{ rating.comment }}</td>
+                                <td>{{ rating.created_at.strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    <a href="{{ url_for('admin_edit_rating', rating_id=rating.id) }}" class="btn btn-sm btn-primary">Edit</a>
+                                    <form action="{{ url_for('admin_delete_rating', rating_id=rating.id) }}" method="POST" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Confirm delete this rating?');">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script src="https://cdn.fusioncharts.com/fusioncharts/latest/fusioncharts.js"></script>
+<script src="https://cdn.fusioncharts.com/fusioncharts/latest/themes/fusioncharts.theme.fusion.js"></script>
+
+<script>
+    var ratingDistribution = {{ rating_vis | tojson | safe }};
+    var dailyCountStats = {{ daily_count_vis | tojson | safe }};
+    var dailyAvgStats = {{ daily_avg_vis | tojson | safe }};
+
+    FusionCharts.ready(function () {
+        // Rating Distribution - Column2D
+        new FusionCharts({
+            type: "column2d",
+            renderAt: "rating-distribution-chart",
+            width: "100%",
+            height: "350",
+            dataFormat: "json",
+            dataSource: {
+                chart: {
+                    caption: "Rating Distribution",
+                    subcaption: "Count of each rating",
+                    xAxisName: "Rating (1-5)",
+                    yAxisName: "Count",
+                    theme: "fusion",
+                    showvalues: "1",
+                    paletteColors: "#1976d2,#64b5f6,#90caf9,#00bcd4,#0056b3",
+                    bgColor: "#f8fafd",
+                    canvasBgColor: "#f8fafd",
+                    showBorder: "0",
+                    canvasBorderAlpha: "0",
+                    plotFillAlpha: "90",
+                    showShadow: "1",
+                    baseFontColor: "#222",
+                    labelFontColor: "#1976d2",
+                    valueFontColor: "#0056b3",
+                    divLineColor: "#e3eafc",
+                    divLineAlpha: "80",
+                    usePlotGradientColor: "0",
+                    numberSuffix: " ratings"
+                },
+                data: ratingDistribution
+            }
+        }).render();
+
+        // Daily Rating Count - Line
+        new FusionCharts({
+            type: "line",
+            renderAt: "daily-count-chart",
+            width: "100%",
+            height: "350",
+            dataFormat: "json",
+            dataSource: {
+                chart: {
+                    caption: "Daily Rating Count (Last 30 Days)",
+                    subcaption: "",
+                    xAxisName: "Date",
+                    yAxisName: "Number of Ratings",
+                    theme: "fusion",
+                    showvalues: "0",
+                    paletteColors: "#f44336,#e57373,#ef9a9a,#ffccbc",
+                    bgColor: "#f8fafd",
+                    canvasBgColor: "#f8fafd",
+                    showBorder: "0",
+                    canvasBorderAlpha: "0",
+                    plotFillAlpha: "90",
+                    showShadow: "1",
+                    baseFontColor: "#222",
+                    labelFontColor: "#f44336",
+                    valueFontColor: "#f44336",
+                    divLineColor: "#e3eafc",
+                    divLineAlpha: "80",
+                    usePlotGradientColor: "0",
+                    labelDisplay: "rotate",
+                    slantLabels: "1"
+                },
+                data: dailyCountStats
+            }
+        }).render();
+
+        // Daily Average Rating - Area2D
+        new FusionCharts({
+            type: "area2d",
+            renderAt: "daily-avg-chart",
+            width: "100%",
+            height: "350",
+            dataFormat: "json",
+            dataSource: {
+                chart: {
+                    caption: "Daily Average Rating (Last 30 Days)",
+                    subcaption: "",
+                    xAxisName: "Date",
+                    yAxisName: "Average Rating",
+                    theme: "fusion",
+                    showvalues: "1",
+                    paletteColors: "#4CAF50,#81C784,#A5D6A7,#C8E6C9",
+                    bgColor: "#f8fafd",
+                    canvasBgColor: "#f8fafd",
+                    showBorder: "0",
+                    canvasBorderAlpha: "0",
+                    plotFillAlpha: "90",
+                    showShadow: "1",
+                    baseFontColor: "#222",
+                    labelFontColor: "#4CAF50",
+                    valueFontColor: "#388E3C",
+                    divLineColor: "#e3eafc",
+                    divLineAlpha: "80",
+                    usePlotGradientColor: "0",
+                    labelDisplay: "rotate",
+                    slantLabels: "1",
+                    yAxisMinValue: "1",
+                    yAxisMaxValue: "5",
+                    numberSuffix: " stars",
+                    numberScaleValue: "1,1,1"
+                },
+                data: dailyAvgStats
+            }
+        }).render();
+    });
+</script>
+{% endblock %}

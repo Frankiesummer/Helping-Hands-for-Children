@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}My Ratings - Children's Hope Foundation{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2><i class="fas fa-star"></i> My Ratings & Reviews</h2>
+                <p class="text-muted">Your feedback helps build trust in our community</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        {% if ratings %}
+            {% for rating in ratings %}
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="card-title">
+                                    Donation from {{ rating.transaction.donor.name }}
+                                    {% if rating.transaction.transaction_type == 'monetary' %}
+                                        <span class="text-success">(${{ "%.2f"|format(rating.transaction.amount) }})</span>
+                                    {% else %}
+                                        <span class="text-info">({{ rating.transaction.item_name }})</span>
+                                    {% endif %}
+                                </h6>
+                                <div class="mb-2">
+                                    {% for i in range(1, 6) %}
+                                        <i class="fas fa-star {{ 'text-warning' if i <= rating.rating else 'text-muted' }}"></i>
+                                    {% endfor %}
+                                    <span class="ms-2">{{ rating.rating }}/5 stars</span>
+                                </div>
+                                {% if rating.comment %}
+                                    <p class="card-text">{{ rating.comment }}</p>
+                                {% endif %}
+                            </div>
+                            <div class="text-end">
+                                <small class="text-muted">{{ rating.created_at.strftime('%B %d, %Y') }}</small>
+                                <br>
+                                <small class="text-muted">
+                                    <i class="fas fa-thumbs-up"></i> {{ rating.helpful }} helpful
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-star fa-3x text-muted mb-3"></i>
+                <h5>No ratings yet</h5>
+                <p class="text-muted">Rate donations you've received to help build community trust.</p>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+                    <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+                </a>
+            </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6><i class="fas fa-info-circle"></i> Rating Guidelines</h6>
+            </div>
+            <div class="card-body">
+                <h6>Star Ratings</h6>
+                <ul class="small">
+                    <li><strong>5 stars:</strong> Excellent experience</li>
+                    <li><strong>4 stars:</strong> Very good experience</li>
+                    <li><strong>3 stars:</strong> Good experience</li>
+                    <li><strong>2 stars:</strong> Fair experience</li>
+                    <li><strong>1 star:</strong> Poor experience</li>
+                </ul>
+                
+                <h6 class="mt-3">Writing Reviews</h6>
+                <ul class="small">
+                    <li>Be honest and constructive</li>
+                    <li>Focus on the donation experience</li>
+                    <li>Help other community members</li>
+                    <li>Keep comments respectful</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-body text-center">
+                <h6>Community Impact</h6>
+                <p class="small text-muted">Your ratings help donors understand the impact of their contributions and encourage more giving.</p>
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h4 class="text-primary">{{ ratings|length }}</h4>
+                        <small>Your Ratings</small>
+                    </div>
+                    <div class="col-6">
+                        <h4 class="text-success">
+                            {% if ratings %}
+                                {{ "%.1f"|format(ratings|sum(attribute='rating') / ratings|length) }}
+                            {% else %}
+                                0.0
+                            {% endif %}
+                        </h4>
+                        <small>Avg Rating</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 美化容器 -->
+<div class="container my-4">
+  <div class="card shadow-sm" style="
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 25px;
+    ">
+    <h5 class="text-primary mb-3">
+      <i class="fas fa-star text-warning me-2"></i> Rating Distribution
+    </h5>
+    <div id="chart-container" style="min-height: 400px;"></div>
+  </div>
+</div>
+
+<!-- FusionCharts Script -->
+<script src="https://cdn.fusioncharts.com/fusioncharts/latest/fusioncharts.js"></script>
+<script src="https://cdn.fusioncharts.com/fusioncharts/latest/themes/fusioncharts.theme.fusion.js"></script>
+
+<script>
+  var importedData = {{ chart_data | tojson | safe }};
+
+  const dataSource = {
+    chart: {
+      caption: "",
+      subcaption: "",
+      xaxisname: "Rating (Stars)",
+      yaxisname: "Number of Ratings",
+      theme: "fusion",
+      showvalues: "1",
+      paletteColors: "#1976d2,#64b5f6,#90caf9,#00bcd4,#0056b3",
+      bgColor: "#f8fafd",
+      canvasBgColor: "#f8fafd",
+      showBorder: "0",
+      canvasBorderAlpha: "0",
+      plotFillAlpha: "90",
+      showShadow: "1",
+      baseFontColor: "#222",
+      labelFontColor: "#1976d2",
+      valueFontColor: "#0056b3",
+      divLineColor: "#e3eafc",
+      divLineAlpha: "80",
+      usePlotGradientColor: "0"
+    },
+    data: importedData
+  };
+
+  FusionCharts.ready(function () {
+    var myChart = new FusionCharts({
+      type: "column2d",
+      renderAt: "chart-container",
+      width: "100%",
+      height: "400",
+      dataFormat: "json",
+      dataSource: dataSource
+    }).render();
+  });
+</script>
+
+
+{% endblock %}

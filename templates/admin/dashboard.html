@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Children's Hope Foundation{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-cogs"></i> Admin Dashboard</h2>
+        <p class="text-muted">System overview and management</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5>Total Users</h5>
+                        <h3>{{ total_users }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-users fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('admin_users') }}" class="text-white text-decoration-none">
+                    View Details <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5>Transactions</h5>
+                        <h3>{{ total_transactions }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-exchange-alt fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('admin_transactions') }}" class="text-white text-decoration-none">
+                    View Details <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5>Inventory Items</h5>
+                        <h3>{{ total_inventory }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-box fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('inventory') }}" class="text-white text-decoration-none">
+                    View Details <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5>Total Ratings</h5>
+                        <h3>{{ total_ratings }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-star fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('rating_stats') }}" class="text-white text-decoration-none">
+                    View Details <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-chart-bar"></i> Quick Statistics</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6 mb-3">
+                        <a href="{{ url_for('user_stats') }}" class="btn btn-outline-primary btn-lg w-100">
+                            <i class="fas fa-users fa-2x d-block mb-2"></i>
+                            User Statistics
+                        </a>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <a href="{{ url_for('transaction_stats') }}" class="btn btn-outline-success btn-lg w-100">
+                            <i class="fas fa-exchange-alt fa-2x d-block mb-2"></i>
+                            Transaction Stats
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ url_for('inventory_stats') }}" class="btn btn-outline-info btn-lg w-100">
+                            <i class="fas fa-box fa-2x d-block mb-2"></i>
+                            Inventory Stats
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ url_for('rating_stats') }}" class="btn btn-outline-warning btn-lg w-100">
+                            <i class="fas fa-star fa-2x d-block mb-2"></i>
+                            Rating Stats
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-cog"></i> Management Tools</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('admin_users') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-users"></i> Manage Users
+                    </a>
+                    <a href="{{ url_for('admin_transactions') }}" class="btn btn-outline-success">
+                        <i class="fas fa-exchange-alt"></i> Manage Transactions
+                    </a>
+                    <a href="{{ url_for('inventory') }}" class="btn btn-outline-info">
+                        <i class="fas fa-box"></i> Manage Inventory
+                    </a>
+                    <hr>
+                    <button class="btn btn-outline-secondary" onclick="exportData()">
+                        <i class="fas fa-download"></i> Export Data
+                    </button>
+                    <button class="btn btn-outline-warning" onclick="generateReport()">
+                        <i class="fas fa-file-alt"></i> Generate Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function exportData() {
+    alert('Export functionality would be implemented here');
+}
+
+function generateReport() {
+    alert('Report generation functionality would be implemented here');
+}
+</script>
+{% endblock %}

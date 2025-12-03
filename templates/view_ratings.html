@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}View Ratings - Children's Hope Foundation{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-star"></i> Donation Ratings</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-4 p-3 bg-light rounded">
+                    <h6>Donation Details</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Donor:</strong> {{ transaction.donor.name }}</p>
+                            <p><strong>Recipient:</strong> {{ transaction.recipient.name }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Type:</strong> 
+                                {% if transaction.transaction_type == 'monetary' %}
+                                    Monetary (${{ "%.2f"|format(transaction.amount) }})
+                                {% else %}
+                                    Item ({{ transaction.item_name }})
+                                {% endif %}
+                            </p>
+                            <p><strong>Date:</strong> {{ transaction.date.strftime('%B %d, %Y') }}</p>
+                        </div>
+                    </div>
+                    {% if transaction.message %}
+                        <p><strong>Message:</strong> "{{ transaction.message }}"</p>
+                    {% endif %}
+                </div>
+                
+                {% if ratings %}
+                    <h6>Community Feedback</h6>
+                    {% for rating in ratings %}
+                        <div class="border-bottom pb-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="mb-2">
+                                        {% for i in range(1, 6) %}
+                                            <i class="fas fa-star {{ 'text-warning' if i <= rating.rating else 'text-muted' }}"></i>
+                                        {% endfor %}
+                                        <span class="ms-2">{{ rating.rating }}/5 stars</span>
+                                    </div>
+                                    {% if rating.comment %}
+                                        <p class="mb-1">{{ rating.comment }}</p>
+                                    {% endif %}
+                                    <small class="text-muted">
+                                        by {{ rating.user.name }} on {{ rating.created_at.strftime('%B %d, %Y') }}
+                                    </small>
+                                </div>
+                                <div class="text-end">
+                                    <small class="text-muted">
+                                        <i class="fas fa-thumbs-up"></i> {{ rating.helpful }} helpful
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-star fa-2x text-muted mb-3"></i>
+                        <p class="text-muted">No ratings yet for this donation.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6><i class="fas fa-chart-bar"></i> Rating Summary</h6>
+            </div>
+            <div class="card-body text-center">
+                {% if avg_rating %}
+                    <h2 class="text-warning">{{ "%.1f"|format(avg_rating) }}</h2>
+                    <div class="mb-2">
+                        {% for i in range(1, 6) %}
+                            <i class="fas fa-star {{ 'text-warning' if i <= avg_rating else 'text-muted' }}"></i>
+                        {% endfor %}
+                    </div>
+                    <p class="text-muted">Average Rating</p>
+                    <p class="small">Based on {{ ratings|length }} review{{ 's' if ratings|length != 1 else '' }}</p>
+                {% else %}
+                    <h2 class="text-muted">N/A</h2>
+                    <p class="text-muted">No ratings yet</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-body">
+                <h6>Actions</h6>
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                    {% if current_user.id == transaction.recipient_id %}
+                        <a href="{{ url_for('add_rating', transaction_id=transaction.id) }}" class="btn btn-warning">
+                            <i class="fas fa-star"></i> Add Rating
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

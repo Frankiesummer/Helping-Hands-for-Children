@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory - Children's Hope Foundation{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2><i class="fas fa-box"></i> Inventory Items</h2>
+                <p class="text-muted">Browse available items for donation</p>
+            </div>
+            <a href="{{ url_for('add_inventory') }}" class="btn btn-success">
+                <i class="fas fa-plus"></i> Add New Item
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- <div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <h6>Filter by Category</h6>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="books" checked>
+                    <label class="form-check-label" for="books">Books</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="toys" checked>
+                    <label class="form-check-label" for="toys">Toys</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="clothes" checked>
+                    <label class="form-check-label" for="clothes">Clothes</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="electronics" checked>
+                    <label class="form-check-label" for="electronics">Electronics</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="other" checked>
+                    <label class="form-check-label" for="other">Other</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-9">
+        {% if items %}
+        <div class="row">
+            {% for item in items %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span
+                            class="badge bg-{{ 'primary' if item.category == 'books' else 'success' if item.category == 'toys' else 'info' if item.category == 'clothes' else 'warning' if item.category == 'electronics' else 'secondary' }}">
+                            {{ item.category.title() }}
+                        </span>
+                        <span
+                            class="badge bg-{{ 'success' if item.condition == 'new' else 'primary' if item.condition == 'excellent' else 'warning' if item.condition == 'good' else 'secondary' }}">
+                            {{ item.condition.title() }}
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <h6 class="card-title">{{ item.name }}</h6>
+                        <p class="card-text">
+                            {% if item.description %}
+                            {{ item.description[:100] }}{% if item.description|length > 100 %}...{% endif %}
+                            {% else %}
+                            <em class="text-muted">No description provided</em>
+                            {% endif %}
+                        </p>
+                        <div class="row text-center">
+                            <div class="col-6">
+                                <strong>{{ item.quantity }}</strong>
+                                <br><small class="text-muted">Available</small>
+                            </div>
+                            <div class="col-6">
+                                <strong>{{ item.donor.name }}</strong>
+                                <br><small class="text-muted">Donor</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                Added {{ item.created_at.strftime('%m/%d/%Y') }}
+                            </small>
+                            {% if current_user.id == item.donor_id or current_user.role == 'admin' %}
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('edit_inventory', item_id=item.id) }}"
+                                    class="btn btn-outline-primary">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form method="POST" action="{{ url_for('delete_inventory', item_id=item.id) }}"
+                                    style="display: inline;">
+                                    <button type="submit" class="btn btn-outline-danger"
+                                        onclick="return confirm('Are you sure?')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-box fa-3x text-muted mb-3"></i>
+            <h5>No inventory items available</h5>
+            <p class="text-muted">Be the first to add an item to help children in need!</p>
+            <a href="{{ url_for('add_inventory') }}" class="btn btn-success">
+                <i class="fas fa-plus"></i> Add First Item
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div> -->
+
+
+<div class="row mb-4">
+    <!-- Filter Sidebar -->
+    <div class="col-md-3">
+        <div class="card shadow-sm" style="border-radius: 18px; background: rgba(255,255,255,0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.3);">
+            <div class="card-body">
+                <h6 class="fw-semibold text-primary">Filter by Category</h6>
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="books" checked>
+                    <label class="form-check-label" for="books">Books</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="toys" checked>
+                    <label class="form-check-label" for="toys">Toys</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="clothes" checked>
+                    <label class="form-check-label" for="clothes">Clothes</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="electronics" checked>
+                    <label class="form-check-label" for="electronics">Electronics</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="other" checked>
+                    <label class="form-check-label" for="other">Other</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inventory Cards -->
+    <div class="col-md-9">
+        {% if items %}
+        <div class="row">
+            {% for item in items %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm" style="border-radius: 18px; background: rgba(255,255,255,0.75); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.3); transition: transform 0.3s ease;">
+                    <div class="card-header d-flex justify-content-between align-items-center" style="background: transparent; border-bottom: none;">
+                        <span class="badge bg-{{ 'primary' if item.category == 'books' else 'success' if item.category == 'toys' else 'info' if item.category == 'clothes' else 'warning' if item.category == 'electronics' else 'secondary' }}">
+                            {{ item.category.title() }}
+                        </span>
+                        <span class="badge bg-{{ 'success' if item.condition == 'new' else 'primary' if item.condition == 'excellent' else 'warning' if item.condition == 'good' else 'secondary' }}">
+                            {{ item.condition.title() }}
+                        </span>
+                    </div>
+                    <div class="card-body text-center">
+                        <h6 class="card-title text-primary">{{ item.name }}</h6>
+                        <p class="card-text text-muted" style="min-height:60px;">
+                            {% if item.description %}
+                                {{ item.description[:100] }}{% if item.description|length > 100 %}...{% endif %}
+                            {% else %}
+                                <em>No description provided</em>
+                            {% endif %}
+                        </p>
+                        <div class="row text-center mt-3">
+                            <div class="col-6">
+                                <strong class="text-dark">{{ item.quantity }}</strong>
+                                <br><small class="text-muted">Available</small>
+                            </div>
+                            <div class="col-6">
+                                <strong class="text-dark">{{ item.donor.name }}</strong>
+                                <br><small class="text-muted">Donor</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-0">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                Added {{ item.created_at.strftime('%m/%d/%Y') }}
+                            </small>
+                            {% if current_user.id == item.donor_id or current_user.role == 'admin' %}
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('edit_inventory', item_id=item.id) }}" class="btn btn-outline-primary" style="margin:10px;">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form method="POST" action="{{ url_for('delete_inventory', item_id=item.id) }}" style="display: inline;">
+                                    <button type="submit" class="btn btn-outline-danger" style="margin:10px;" onclick="return confirm('Are you sure?')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-box fa-3x text-muted mb-3"></i>
+            <h5 class="text-primary">No inventory items available</h5>
+            <p class="text-muted">Be the first to add an item to help children in need!</p>
+            <a href="{{ url_for('add_inventory') }}" class="btn btn-success">
+                <i class="fas fa-plus"></i> Add First Item
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Hover Zoom Effect -->
+<style>
+    .card:hover {
+        transform: scale(1.02);
+        box-shadow: 0 8px 32px rgba(31, 38, 135, 0.3);
+    }
+</style>
+
+
+
+<style>
+    .chart-glass-card {
+        background: rgba(255, 255, 255, 0.75);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 8px 32px rgba(31, 38, 135, 0.12);
+        border-radius: 16px;
+        backdrop-filter: blur(12px);
+        padding: 20px;
+        margin-bottom: 30px;
+    }
+</style>
+
+<div class="chart-glass-card">
+    <div id="chart-container" style="width: 100%; height: 400px;">Loading chart...</div>
+</div>
+
+<script src="https://cdn.fusioncharts.com/fusioncharts/latest/fusioncharts.js"></script>
+<script src="https://cdn.fusioncharts.com/fusioncharts/latest/themes/fusioncharts.theme.fusion.js"></script>
+
+<script>
+    var importedData = {{ chart_data | tojson | safe }};
+
+    const dataSource = {
+        chart: {
+            caption: "Inventory Quantity by Category",
+            subcaption: "Available Items",
+            xaxisname: "Category",
+            yaxisname: "Quantity",
+            numbersuffix: "",
+            theme: "fusion",
+            paletteColors: "#0056b3,#00bcd4,#90caf9,#1976d2,#2196f3",
+            bgColor: "#f8fafd",
+            showBorder: "0",
+            usePlotGradientColor: "0",
+            plotBorderAlpha: "10",
+            plotFillAlpha: "90",
+            showShadow: "1",
+            baseFontColor: "#222",
+            labelFontColor: "#0056b3",
+            valueFontColor: "#1976d2",
+            captionFontSize: "22",
+            baseFontSize: "15",
+            divLineColor: "#e3eafc",
+            divLineAlpha: "80",
+            canvasBgColor: "#f8fafd",
+            canvasBorderAlpha: "0"
+        },
+        data: importedData
+    };
+
+    FusionCharts.ready(function () {
+        var myChart = new FusionCharts({
+            type: "column2d",
+            renderAt: "chart-container",
+            width: "100%",
+            height: "100%",  // 高度由外div控制
+            dataFormat: "json",
+            dataSource: dataSource
+        }).render();
+    });
+</script>
+
+
+{% endblock %}

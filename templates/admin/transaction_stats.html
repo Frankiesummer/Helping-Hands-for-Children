@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+
+{% block title %}Transaction Statistics - Admin{% endblock %}
+
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2><i class="fas fa-chart-line"></i> Transaction Statistics</h2>
+                <p class="text-muted">Analysis of donation patterns and trends</p>
+            </div>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-calendar-alt"></i> Monthly Transaction Trends</h5>
+            </div>
+            <div class="card-body">
+                <div id="monthly-count-chart" style="width: 100%; height: 350px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-chart-pie"></i> Transaction Types</h5>
+            </div>
+            <div class="card-body">
+                <div id="transaction-type-chart" style="width: 100%; height: 350px; margin-top: 20px;"></div>
+                <div class="mt-3">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Count</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for type, count in type_stats %}
+                            <tr>
+                                <td>{{ type.title() }}</td>
+                                <td>{{ count }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="monthly-total-chart" style="width: 100%; height: 350px; margin-top: 20px;"></div>
+
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-table"></i> Monthly Breakdown</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Transaction Count</th>
+                                <th>Total Amount</th>
+                                <th>Average Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for month, count, total in monthly_stats %}
+                            <tr>
+                                <td>{{ month }}</td>
+                                <td>{{ count }}</td>
+                                <td>${{ "%.2f"|format(total or 0) }}</td>
+                                <td>${{ "%.2f"|format((total / count) if count > 0 and total else 0) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h4>{{ monthly_stats|sum(attribute='1') }}</h4>
+                <p>Total Transactions</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h4>${{ "%.2f"|format(monthly_stats|sum(attribute='2') or 0) }}</h4>
+                <p>Total Amount</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <h4>
+                    {% set total_count = monthly_stats|sum(attribute='1') %}
+                    {% set total_amount = monthly_stats|sum(attribute='2') or 0 %}
+                    ${{ "%.2f"|format((total_amount / total_count) if total_count > 0 else 0) }}
+                </h4>
+                <p>Average Amount</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body text-center">
+                <h4>{{ monthly_stats|length }}</h4>
+                <p>Active Months</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.fusioncharts.com/fusioncharts/latest/fusioncharts.js"></script>
+<script src="https://cdn.fusioncharts.com/fusioncharts/latest/themes/fusioncharts.theme.fusion.js"></script>
+
+<script>
+    var monthlyStats = {{ monthly_stats_vis | tojson | safe }};
+    var typeStats = {{ type_stats_vis | tojson | safe }};
+
+    FusionCharts.ready(function () {
+        // Monthly Transaction Count - Column
+        new FusionCharts({
+            type: "column2d",
+            renderAt: "monthly-count-chart",
+            width: "100%",
+            height: "350",
+            dataFormat: "json",
+            dataSource: {
+                chart: {
+                    caption: "Monthly Transaction Count",
+                    subcaption: "",
+                    xaxisname: "Month",
+                    yaxisname: "Transaction Count",
+                    theme: "fusion",
+                    showvalues: "1",
+                    paletteColors: "#1976d2,#64b5f6,#90caf9,#00bcd4,#0056b3",
+                    bgColor: "#f8fafd",
+                    canvasBgColor: "#f8fafd",
+                    showBorder: "0",
+                    canvasBorderAlpha: "0",
+                    plotFillAlpha: "90",
+                    showShadow: "1",
+                    baseFontColor: "#222",
+                    labelFontColor: "#1976d2",
+                    valueFontColor: "#0056b3",
+                    divLineColor: "#e3eafc",
+                    divLineAlpha: "80",
+                    usePlotGradientColor: "0"
+                },
+                data: monthlyStats.map(item => ({ label: item.label, value: item.count }))
+            }
+        }).render();
+
+        // Monthly Transaction Total Amount - Line
+        new FusionCharts({
+            type: "line",
+            renderAt: "monthly-total-chart",
+            width: "100%",
+            height: "350",
+            dataFormat: "json",
+            dataSource: {
+                chart: {
+                    caption: "Monthly Transaction Amount ($)",
+                    subcaption: "",
+                    xaxisname: "Month",
+                    yaxisname: "Amount ($)",
+                    theme: "fusion",
+                    showvalues: "1",
+                    paletteColors: "#f44336,#e57373,#ef9a9a,#ffccbc",
+                    bgColor: "#f8fafd",
+                    canvasBgColor: "#f8fafd",
+                    showBorder: "0",
+                    canvasBorderAlpha: "0",
+                    plotFillAlpha: "90",
+                    showShadow: "1",
+                    baseFontColor: "#222",
+                    labelFontColor: "#f44336",
+                    valueFontColor: "#f44336",
+                    divLineColor: "#e3eafc",
+                    divLineAlpha: "80",
+                    usePlotGradientColor: "0"
+                },
+                data: monthlyStats.map(item => ({ label: item.label, value: item.total }))
+            }
+        }).render();
+
+        // Transaction Types - 3D Pie
+        new FusionCharts({
+            type: "pie3d",
+            renderAt: "transaction-type-chart",
+            width: "100%",
+            height: "350",
+            dataFormat: "json",
+            dataSource: {
+                chart: {
+                    caption: "Transaction Types",
+                    subcaption: "",
+                    theme: "fusion",
+                    showvalues: "1",
+                    paletteColors: "#00bcd4,#1976d2,#90caf9,#2196f3",
+                    bgColor: "#f8fafd",
+                    canvasBgColor: "#f8fafd",
+                    showBorder: "0",
+                    canvasBorderAlpha: "0",
+                    plotFillAlpha: "90",
+                    showShadow: "1",
+                    baseFontColor: "#222",
+                    labelFontColor: "#1976d2",
+                    valueFontColor: "#0056b3",
+                    divLineColor: "#e3eafc",
+                    divLineAlpha: "80",
+                    usePlotGradientColor: "0",
+                    use3DLighting: "1"
+                },
+                data: typeStats
+            }
+        }).render();
+    });
+</script>
+
+
+{% endblock %}

@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}Make a Donation - Children's Hope Foundation{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-gift"></i> Make a Donation</h5>
+                <p class="mb-0 text-muted">Help make a difference in a child's life</p>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="recipient_id" class="form-label">Select Recipient</label>
+                        <select class="form-select" id="recipient_id" name="recipient_id" required>
+                            <option value="">Choose a recipient...</option>
+                            {% for recipient in recipients %}
+                                <option value="{{ recipient.id }}">
+                                    {{ recipient.name }} (Age: {{ recipient.age }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="type" class="form-label">Donation Type</label>
+                        <select class="form-select" id="type" name="type" required onchange="toggleDonationType()">
+                            <option value="">Select donation type...</option>
+                            <option value="monetary">Monetary Donation</option>
+                            <option value="item">Item Donation</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3" id="amountField" style="display: none;">
+                        <label for="amount" class="form-label">Amount ($)</label>
+                        <input type="number" class="form-control" id="amount" name="amount" 
+                               min="1" step="0.01" placeholder="Enter amount">
+                    </div>
+                    
+                    <div class="mb-3" id="itemField" style="display: none;">
+                        <label for="item_name" class="form-label">Item Name</label>
+                        <input type="text" class="form-control" id="item_name" name="item_name" 
+                               placeholder="e.g., Books, Toys, Clothes">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="message" class="form-label">Personal Message (Optional)</label>
+                        <textarea class="form-control" id="message" name="message" rows="3" 
+                                  placeholder="Write a personal message to the recipient..."></textarea>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Dashboard
+                        </a>
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-heart"></i> Make Donation
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6><i class="fas fa-info-circle"></i> Donation Guidelines</h6>
+            </div>
+            <div class="card-body">
+                <h6>Monetary Donations</h6>
+                <ul class="small">
+                    <li>Minimum donation: $1.00</li>
+                    <li>All donations are secure and tracked</li>
+                    <li>Recipients receive funds directly</li>
+                </ul>
+                
+                <h6 class="mt-3">Item Donations</h6>
+                <ul class="small">
+                    <li>Books, toys, clothes, electronics</li>
+                    <li>Items should be in good condition</li>
+                    <li>Describe the item clearly</li>
+                </ul>
+                
+                <h6 class="mt-3">Personal Messages</h6>
+                <ul class="small">
+                    <li>Share encouragement and hope</li>
+                    <li>Keep messages positive and appropriate</li>
+                    <li>Messages are shared with recipients</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-body text-center">
+                <h6>Need Help?</h6>
+                <p class="small text-muted">Contact us if you have questions about making donations.</p>
+                <button class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-question-circle"></i> Get Help
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleDonationType() {
+    const type = document.getElementById('type').value;
+    const amountField = document.getElementById('amountField');
+    const itemField = document.getElementById('itemField');
+    const amountInput = document.getElementById('amount');
+    const itemInput = document.getElementById('item_name');
+    
+    if (type === 'monetary') {
+        amountField.style.display = 'block';
+        itemField.style.display = 'none';
+        amountInput.required = true;
+        itemInput.required = false;
+        itemInput.value = '';
+
+        amountInput.disabled = false; 
+        itemInput.disabled = true;
+    } else if (type === 'item') {
+        amountField.style.display = 'none';
+        itemField.style.display = 'block';
+        amountInput.required = false;
+        itemInput.required = true;
+        amountInput.value = '0';
+
+        amountInput.disabled = true; 
+        itemInput.disabled = false;
+    } else {
+        amountField.style.display = 'none';
+        itemField.style.display = 'none';
+        amountInput.required = false;
+        itemInput.required = false;
+
+        amountInput.disabled = false; 
+        itemInput.disabled = false;
+    }
+}
+</script>
+
+
+
+
+
+
+
+
+<style>
+  /* Chart容器外观统一玻璃拟态 */
+  .chart-glass-card {
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 8px 32px rgba(31, 38, 135, 0.12);
+    border-radius: 16px;
+    backdrop-filter: blur(12px);
+    padding: 20px; /* 内边距避免图表贴边 */
+    margin-bottom: 30px; /* 底部间距与下方元素 */
+  }
+</style>
+
+<div class="chart-glass-card" style="margin: 30px">
+  <div id="donation-chart-container" style="width: 100%; height: 400px;">
+    Loading chart...
+  </div>
+</div>
+
+<script src="https://cdn.fusioncharts.com/fusioncharts/latest/fusioncharts.js"></script>
+<script src="https://cdn.fusioncharts.com/fusioncharts/latest/themes/fusioncharts.theme.candy.js"></script>
+
+<script>
+  var importedData = {{ chart_data | tojson | safe }};
+
+  const dataSource = {
+    chart: {
+      caption: "Daily Donation Amounts",
+      subcaption: "Monetary Donations Over Time",
+      xaxisname: "Day",
+      yaxisname: "Total Amount (USD)",
+      numbersuffix: "$",
+      theme: "candy",
+      bgColor: "#f8fafd",            // 图表区域背景（淡蓝）
+      canvasBgColor: "#ffffff",      // 绘图区纯白
+      showBorder: "0",               // 去边框
+      baseFontColor: "#1976d2",      // 主字体颜色蓝
+      valueFontColor: "#1976d2",     // 数值字体颜色
+      divLineColor: "#e3eafc",       // 刻度线浅蓝
+      divLineAlpha: "60",            // 刻度线透明
+      plotBorderAlpha: "20",         // 曲线轻描
+      showShadow: "1"                // 开启阴影
+    },
+    data: importedData
+  };
+
+  FusionCharts.ready(function () {
+    var myChart = new FusionCharts({
+      type: "line",
+      renderAt: "donation-chart-container",
+      width: "100%",
+      height: "100%",  // 让外层div控制高度
+      dataFormat: "json",
+      dataSource: dataSource
+    }).render();
+  });
+</script>
+
+{% endblock %}

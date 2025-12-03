@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Inventory Item - Children's Hope Foundation{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-edit"></i> Edit Inventory Item</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Item Name</label>
+                        <input type="text" class="form-control" id="name" name="name" 
+                               value="{{ item.name }}" required>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="category" class="form-label">Category</label>
+                                <select class="form-select" id="category" name="category" required>
+                                    <option value="books" {{ 'selected' if item.category == 'books' }}>Books</option>
+                                    <option value="toys" {{ 'selected' if item.category == 'toys' }}>Toys</option>
+                                    <option value="clothes" {{ 'selected' if item.category == 'clothes' }}>Clothes</option>
+                                    <option value="electronics" {{ 'selected' if item.category == 'electronics' }}>Electronics</option>
+                                    <option value="other" {{ 'selected' if item.category == 'other' }}>Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="condition" class="form-label">Condition</label>
+                                <select class="form-select" id="condition" name="condition" required>
+                                    <option value="new" {{ 'selected' if item.condition == 'new' }}>New</option>
+                                    <option value="excellent" {{ 'selected' if item.condition == 'excellent' }}>Excellent</option>
+                                    <option value="good" {{ 'selected' if item.condition == 'good' }}>Good</option>
+                                    <option value="fair" {{ 'selected' if item.condition == 'fair' }}>Fair</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="quantity" class="form-label">Quantity</label>
+                        <input type="number" class="form-control" id="quantity" name="quantity" 
+                               value="{{ item.quantity }}" min="1" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="4">{{ item.description or '' }}</textarea>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('inventory') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Inventory
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
